@@ -1,5 +1,7 @@
 # HDMI-CEC Dongle
 
+![HDMI-CEC Dongle, a DIY HDMI adapter for Windows, Linux and macOS.](docs/assets/hdmi-cec-dongle-header.png)
+
 A Seeed Studio XIAO RP2350 adapter executes CEC commands for a Windows, macOS or Linux host. After power-up
 or reset the firmware sends nothing on the CEC bus: the TV turns on only when the host requests it.
 
