@@ -21,11 +21,7 @@ func TestRegistration(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	exe, err := os.Executable()
-	if err != nil {
-		t.Fatal(err)
-	}
-	s := definition(home, exe)
+	s := definition(home, "")
 	if !strings.HasPrefix(s.path, home+"/") {
 		t.Fatal(s.path)
 	}

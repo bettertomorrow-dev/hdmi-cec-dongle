@@ -34,7 +34,6 @@ On Apple Silicon macOS with Homebrew and Python 3.12+, run from the repository r
 
 ```sh
 python3 .agents/skills/_shared/cec.py setup
-python3 .agents/skills/_shared/cec.py doctor
 python3 .agents/skills/_shared/cec.py build
 .venv/bin/python tests/run.py
 ```

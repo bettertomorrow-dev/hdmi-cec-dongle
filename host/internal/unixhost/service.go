@@ -40,10 +40,9 @@ func Configure(install bool) error {
 			return fmt.Errorf("create service (uninstall any previous registration first): %w", err)
 		}
 		_, err = file.WriteString(s.data)
-		closeErr := file.Close()
-		if err != nil || closeErr != nil {
+		if err := errors.Join(err, file.Close()); err != nil {
 			os.Remove(s.path)
-			return fmt.Errorf("write %s: %w", s.path, errors.Join(err, closeErr))
+			return fmt.Errorf("write %s: %w", s.path, err)
 		}
 		if err := commands(s.start); err != nil {
 			// A failed bootstrap must not leave a job that runs at next login.
