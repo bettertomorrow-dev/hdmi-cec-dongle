@@ -10,7 +10,7 @@ Talk to the board with `cec.py monitor --command "<console command>"`; each call
 connection, and request state survives between calls. Add `--seconds N` for slow replies and
 `--port` when several adapters are connected.
 
-Read [DIAGNOSTICS.md](../../../hdmi-cec/docs/DIAGNOSTICS.md) before interpreting any output:
+Read [DIAGNOSTICS.md](../../../docs/DIAGNOSTICS.md) before interpreting any output:
 it defines every console command, result and line reading.
 
 Read-only commands run freely. Commands that transmit or change state (`cec submit`, `send`,
@@ -19,9 +19,9 @@ Read-only commands run freely. Commands that transmit or change state (`cec subm
 
 ## Steps
 
-1. **Port.** `hdmi-cec/.venv/bin/python -m serial.tools.list_ports -v` must list one
+1. **Port.** `.venv/bin/python -m serial.tools.list_ports -v` must list one
    `CAFE:4005` device. If it is missing, take the USB items in
-   [FLASHING.md troubleshooting](../../../hdmi-cec/docs/FLASHING.md#troubleshooting). If the
+   [FLASHING.md troubleshooting](../../../docs/FLASHING.md#troubleshooting). If the
    port is busy, ask the user to close the program holding it.
 2. **Firmware.** `show version` must print `cec-host-` 0.7.0 or newer. Anything else, or a
    version that differs from what the user expects, is a flashing job: `hdmi-cec-flash` skill.
@@ -33,12 +33,17 @@ Read-only commands run freely. Commands that transmit or change state (`cec subm
 Done when you can name the cause with the console evidence (command and output) that shows
 it, or have handed the user the exact physical check that remains.
 
-When a finding settles a row of [VALIDATION.md](../../../hdmi-cec/docs/VALIDATION.md) or the
-"Actual build" table in [HARDWARE.md](../../../hdmi-cec/docs/HARDWARE.md), update that row.
+When a finding settles a row of [VALIDATION.md](../../../docs/VALIDATION.md) or the
+"Actual build" table in [HARDWARE.md](../../../docs/HARDWARE.md), update that row.
 
 ## Windows host
 
 The Windows service runs on another machine. Give the user the commands from
-[WINDOWS_SERVICE.md diagnostics](../../../hdmi-cec/docs/WINDOWS_SERVICE.md#diagnostics)
+[WINDOWS_SERVICE.md diagnostics](../../../docs/WINDOWS_SERVICE.md#diagnostics)
 (`hdmi-cec.exe status`, the Event Log query, `hdmi-cec.exe run` for a foreground host), and
 read the output they paste back.
+
+## macOS and Linux hosts
+
+Check [user service diagnostics](../../../docs/UNIX_SERVICES.md#power-events-and-diagnostics).
+Use `hdmi-cec status` before troubleshooting the serial port. A running service may own it.

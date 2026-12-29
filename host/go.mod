@@ -5,6 +5,7 @@ go 1.26.0
 require (
 	charm.land/bubbletea/v2 v2.1.0
 	github.com/Microsoft/go-winio v0.6.4
+	github.com/godbus/dbus/v5 v5.2.2
 	go.bug.st/serial v1.6.4
 	golang.org/x/sys v0.49.0
 )

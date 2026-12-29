@@ -20,7 +20,7 @@ func (h Handler) Handle(ctx context.Context, req Request) Response {
 	switch req.Command {
 	case "update":
 		if h.Update == nil {
-			err = errors.New("update runs only in the installed service")
+			err = errors.New("update runs only in the installed Windows service")
 		} else {
 			message, err = h.Update(ctx, req.Force)
 		}

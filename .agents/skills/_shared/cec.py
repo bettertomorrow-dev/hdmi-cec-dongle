@@ -17,7 +17,7 @@ import time
 import urllib.request
 
 TOOLING = Path(__file__).resolve().parent
-ROOT = TOOLING.parents[2] / "hdmi-cec"
+ROOT = TOOLING.parents[2]
 FW = ROOT / "firmware"
 BUILD = ROOT / "build" / "host-rp2350"
 TOOLS = ROOT / ".tools"
@@ -28,7 +28,7 @@ ARM_URL = "https://developer.arm.com/-/media/Files/downloads/gnu/14.3.rel1/binre
 ARM_SHA = "30f4d08b219190a37cded6aa796f4549504902c53cfc3c7e044a8490b6eba1f7"
 VERSION_PREFIX = "cec-host-"
 VERSION = VERSION_PREFIX + (ROOT / "VERSION").read_text().strip()
-REPO = "alexander-litvinovich/entertainment-center"
+REPO = "bettertomorrow-dev/hdmi-cec-dongle"
 TAG_PREFIX = "hdmi-cec-v"
 
 def run(*cmd, capture=False, cwd=ROOT, timeout=600):
@@ -48,8 +48,9 @@ def check_sources():
     modules = run("git", "-C", ROOT, "submodule", "status", cwd=ROOT, capture=True)
     if any(line.startswith(("-", "+", "U")) for line in modules.splitlines()):
         raise RuntimeError("Missing or mismatched submodule. Run setup.")
-    if not (FW / "pico-sdk/lib/tinyusb/src/tusb.h").exists():
-        raise RuntimeError("TinyUSB is missing. Run setup.")
+    tinyusb = run("git", "-C", FW / "pico-sdk", "submodule", "status", "lib/tinyusb", capture=True)
+    if tinyusb.startswith(("-", "+", "U")) or not (FW / "pico-sdk/lib/tinyusb/src/tusb.h").exists():
+        raise RuntimeError("Missing or mismatched TinyUSB. Run setup.")
     return run("git", "-C", ROOT, "submodule", "status", "--recursive", capture=True)
 
 def setup(_):

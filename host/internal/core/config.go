@@ -18,13 +18,13 @@ type Config struct {
 	AutoUpdate   *bool         `json:"autoUpdate,omitempty"`
 }
 
-// TurnOnEvents selects the Windows events that turn the TV on and select the input.
+// TurnOnEvents selects the power events that turn the TV on and select the input.
 type TurnOnEvents struct {
 	Wake    bool `json:"wake"`
 	Startup bool `json:"startup"`
 }
 
-// TurnOffEvents selects the Windows events that put the TV into standby.
+// TurnOffEvents selects the power events that put the TV into standby.
 type TurnOffEvents struct {
 	Sleep    bool `json:"sleep"`
 	Shutdown bool `json:"shutdown"`
