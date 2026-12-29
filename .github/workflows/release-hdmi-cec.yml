@@ -11,9 +11,23 @@ permissions:
 
 jobs:
   host:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            target: windows/amd64
+            asset: hdmi-cec.exe
+          - runner: macos-latest
+            target: darwin/arm64
+            asset: hdmi-cec-darwin-arm64
+          - runner: ubuntu-24.04
+            target: linux/amd64
+            asset: hdmi-cec-linux-amd64
+    runs-on: ${{ matrix.runner }}
     defaults:
       run:
+        shell: bash
         working-directory: host
     steps:
       - uses: actions/checkout@v4
@@ -29,23 +43,31 @@ jobs:
             exit 1
           fi
       - name: Parse installer
+        if: runner.os == 'Windows'
         shell: pwsh
         run: '[void][scriptblock]::Create((Get-Content -Raw ../install.ps1))'
       - uses: actions/setup-go@v5
         with:
           go-version-file: host/go.mod
           cache-dependency-path: host/go.sum
+      - name: Confirm native target
+        run: test "$(go env GOOS)/$(go env GOARCH)" = "${{ matrix.target }}"
       - run: go test ./...
-      - run: GOOS=windows go vet ./...
-      - name: Build Windows binary
-        run: GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -X main.version=$(cat ../VERSION)" -o ../build/hdmi-cec.exe ./cmd/hdmi-cec
+      - run: go vet ./...
+      - name: Build and check host version
+        run: |
+          version=$(cat ../VERSION)
+          binary="../build/${{ matrix.asset }}"
+          go build -trimpath -ldflags "-s -w -X main.version=$version" -o "$binary" ./cmd/hdmi-cec
+          test "$("$binary" version)" = "$version"
       - uses: actions/upload-artifact@v4
         with:
-          name: host
-          path: build/hdmi-cec.exe
+          name: ${{ matrix.asset }}
+          path: build/${{ matrix.asset }}
+          if-no-files-found: error
 
   firmware:
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
@@ -74,7 +96,7 @@ jobs:
       - name: Checksums
         working-directory: dist
         run: |
-          sha256sum hdmi-cec.exe pico-cec.uf2 pico-cec.elf manifest.json > SHA256SUMS
+          sha256sum hdmi-cec.exe hdmi-cec-darwin-arm64 hdmi-cec-linux-amd64 pico-cec.uf2 pico-cec.elf manifest.json > SHA256SUMS
           sha256sum --check SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:

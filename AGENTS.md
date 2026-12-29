@@ -7,13 +7,13 @@ See [README.md](README.md) for assembly and installation.
 - `firmware/`: a fork of [gkoh/pico-cec](https://github.com/gkoh/pico-cec). Keep its
   `LICENSE` and the contributor list in `firmware/README.md`. `pico-sdk`, `FreeRTOS-Kernel` and
   `tcli` are submodules pinned to the commits recorded in git.
-- `host/`: Go host. Everything except the service builds and runs on macOS:
+- `host/`: Go host. All three platforms share
   `internal/core` (CEC sequences, config, power events), `internal/ipc` (requests; named pipe
   on Windows, Unix socket elsewhere), `internal/tui` (Bubble Tea setup screens; future
-  interactive screens go here too). Windows-only code lives in `internal/winhost` and
-  `*_windows.go` files.
+  interactive screens go here too). Keep Windows SCM in `internal/winhost` and
+  launchd and systemd user services in `internal/unixhost`.
 - `install.ps1`: one-command Windows installer, served from `master`.
-- `VERSION`: the single version for the firmware, the host EXE and the release tag
+- `VERSION`: the single version for the firmware, all host binaries and the release tag
   `hdmi-cec-vX.Y.Z`.
 - `.agents/skills/`: agent skills. `_shared/cec.py` is the build, flash and console tool for
   every skill and for CI; new flashing or debugging tooling goes into `_shared/` or the owning
@@ -42,3 +42,4 @@ See [README.md](README.md) for assembly and installation.
 - Releasing: [docs/RELEASING.md](docs/RELEASING.md).
 - Windows service and self-update: [docs/WINDOWS_SERVICE.md](docs/WINDOWS_SERVICE.md).
 - Wiring: [docs/HARDWARE.md](docs/HARDWARE.md).
+- macOS and Linux user services: [docs/UNIX_SERVICES.md](docs/UNIX_SERVICES.md).

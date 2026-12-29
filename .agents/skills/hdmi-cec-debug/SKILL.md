@@ -42,3 +42,8 @@ The Windows service runs on another machine. Give the user the commands from
 [WINDOWS_SERVICE.md diagnostics](../../../docs/WINDOWS_SERVICE.md#diagnostics)
 (`hdmi-cec.exe status`, the Event Log query, `hdmi-cec.exe run` for a foreground host), and
 read the output they paste back.
+
+## macOS and Linux hosts
+
+Check [user service diagnostics](../../../docs/UNIX_SERVICES.md#power-events-and-diagnostics).
+Use `hdmi-cec status` before troubleshooting the serial port. A running service may own it.

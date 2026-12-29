@@ -90,11 +90,21 @@ func runConsole(args []string) error {
 	if err := flags.Parse(args); err != nil || flags.NArg() != 0 {
 		return usage()
 	}
+	return runHost(*dryRun, *config, func(ctx context.Context, controller *core.Controller) error {
+		if *auto {
+			controller.TriggerAuto(ctx, "console --auto")
+		}
+		<-ctx.Done()
+		return nil
+	})
+}
+
+func runHost(dryRun bool, config string, serve func(context.Context, *core.Controller) error) error {
 	var cec core.Device = device.New()
-	if *dryRun {
+	if dryRun {
 		cec = device.DryRun{Log: func(message string) { log.Println("CEC  ", message) }}
 	}
-	controller, err := core.NewController(cec, core.FileConfigStore{Path: *config}, consoleLogger{})
+	controller, err := core.NewController(cec, core.FileConfigStore{Path: config}, consoleLogger{})
 	if err != nil {
 		return err
 	}
@@ -103,19 +113,15 @@ func runConsole(args []string) error {
 		return fmt.Errorf("listen on %s (is the service or another `hdmi-cec run` running? stop it first): %w", ipc.Address, err)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
 	server := ipc.Serve(ctx, listener, ipc.Handler{Controller: controller})
 	defer server.Close()
+	defer stop()
 	mode := "adapter"
-	if *dryRun {
+	if dryRun {
 		mode = "dry run"
 	}
-	log.Printf("console host running (%s); config %s; listening on %s; Ctrl+C to stop", mode, *config, ipc.Address)
-	if *auto {
-		controller.TriggerAuto(ctx, "console --auto")
-	}
-	<-ctx.Done()
-	return nil
+	log.Printf("host running (%s); config %s; listening on %s; Ctrl+C to stop", mode, config, ipc.Address)
+	return serve(ctx, controller)
 }
 
 // runSetup opens the settings screens against the running host, or in-process with --dry-run.
@@ -166,9 +172,9 @@ func usage() error {
   on | off                            turn the TV on (then select the input) | standby
   input HDMI1..HDMI4 | 2.1.0.0        save the input and switch the TV to it
   send 4F:82:20:00                    send one raw CEC frame
-  update [--force]                    install a newer release now; --force reinstalls the latest
+  update [--force]                    update the Windows service
   status | version
   run [--auto] [--dry-run] [--config file]
                                       host in this terminal instead of the service
-  install | uninstall | service       Windows service (install/uninstall need an elevated shell)`)
+  install | uninstall | service       manage the native service (elevate on Windows only)`)
 }

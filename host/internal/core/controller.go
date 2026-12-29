@@ -118,7 +118,7 @@ func (c *Controller) Off(ctx context.Context) error {
 	return c.standby(ctx)
 }
 
-// PowerEvent is a Windows power transition the service reacts to.
+// PowerEvent is a power transition the service reacts to.
 type PowerEvent string
 
 const (
