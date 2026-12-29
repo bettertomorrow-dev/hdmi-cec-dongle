@@ -9,11 +9,15 @@
 
 ## Installation
 
+Hosts through 0.9.0 check the former repository for updates. Once a newer standalone release
+is available, run the installer below once to replace the host and keep the saved configuration.
+Until then, the installer still downloads the old binary.
+
 Run in PowerShell (a normal window is fine: the script asks for administrator rights through
 UAC and continues in an elevated window):
 
 ```powershell
-irm https://raw.githubusercontent.com/alexander-litvinovich/entertainment-center/master/hdmi-cec/install.ps1 | iex
+irm https://raw.githubusercontent.com/bettertomorrow-dev/hdmi-cec-dongle/master/install.ps1 | iex
 ```
 
 [install.ps1](../install.ps1):
@@ -31,7 +35,7 @@ Run the same command again to update or repair an installation; the settings are
 ### Manual installation
 
 1. Download `hdmi-cec.exe` from the
-   [latest hdmi-cec release](https://github.com/alexander-litvinovich/entertainment-center/releases)
+   [latest hdmi-cec release](https://github.com/bettertomorrow-dev/hdmi-cec-dongle/releases)
    and copy it to a permanent folder, e.g. `C:\Program Files\HdmiCecHost\`. The service and
    the updater use this path.
 2. Open PowerShell as administrator in that folder.
@@ -162,7 +166,7 @@ A CEC ACK confirms delivery of the frame, not the actual screen state.
 ## Updates
 
 The service checks
-[GitHub Releases](https://github.com/alexander-litvinovich/entertainment-center/releases)
+[GitHub Releases](https://github.com/bettertomorrow-dev/hdmi-cec-dongle/releases)
 2 minutes after it starts and then every 24 hours. It takes the highest published
 `hdmi-cec-vX.Y.Z` release, downloads `hdmi-cec.exe`, checks it against the release's
 `SHA256SUMS`, swaps the EXE in place (the previous one is kept as `hdmi-cec.exe.old` until the

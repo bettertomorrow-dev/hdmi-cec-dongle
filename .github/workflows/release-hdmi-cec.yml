@@ -1,26 +1,40 @@
-name: Release hdmi-cec
+name: Build and release HDMI-CEC
 
 on:
+  pull_request:
   push:
+    branches: [master]
     tags: ["hdmi-cec-v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   host:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: hdmi-cec/host
+        working-directory: host
     steps:
       - uses: actions/checkout@v4
-      - name: Tag matches hdmi-cec/VERSION
-        run: test "${GITHUB_REF_NAME#hdmi-cec-v}" = "$(cat ../VERSION)"
+      - name: Validate VERSION and release tag
+        run: |
+          version=$(cat ../VERSION)
+          if [[ ! $version =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::VERSION must contain X.Y.Z"
+            exit 1
+          fi
+          if [[ $GITHUB_REF_TYPE == tag && $GITHUB_REF_NAME != "hdmi-cec-v$version" ]]; then
+            echo "::error::Expected tag hdmi-cec-v$version, got $GITHUB_REF_NAME"
+            exit 1
+          fi
+      - name: Parse installer
+        shell: pwsh
+        run: '[void][scriptblock]::Create((Get-Content -Raw ../install.ps1))'
       - uses: actions/setup-go@v5
         with:
-          go-version-file: hdmi-cec/host/go.mod
-          cache-dependency-path: hdmi-cec/host/go.sum
+          go-version-file: host/go.mod
+          cache-dependency-path: host/go.sum
       - run: go test ./...
       - run: GOOS=windows go vet ./...
       - name: Build Windows binary
@@ -28,28 +42,28 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: host
-          path: hdmi-cec/build/hdmi-cec.exe
+          path: build/hdmi-cec.exe
 
   firmware:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         with:
-          path: hdmi-cec/.tools
+          path: .tools
           key: arm-gnu-toolchain-14.3.rel1-darwin-arm64
       - run: python3 .agents/skills/_shared/cec.py setup
       - run: python3 .agents/skills/_shared/cec.py build
-      - run: hdmi-cec/.venv/bin/python hdmi-cec/tests/run.py
+      - run: .venv/bin/python tests/run.py
       - uses: actions/upload-artifact@v4
         with:
           name: firmware
           path: |
-            hdmi-cec/build/host-rp2350/pico-cec.uf2
-            hdmi-cec/build/host-rp2350/pico-cec.elf
-            hdmi-cec/build/host-rp2350/manifest.json
+            build/host-rp2350/pico-cec.uf2
+            build/host-rp2350/pico-cec.elf
+            build/host-rp2350/manifest.json
 
-  release:
+  package:
     needs: [host, firmware]
     runs-on: ubuntu-latest
     steps:
@@ -59,8 +73,26 @@ jobs:
           merge-multiple: true
       - name: Checksums
         working-directory: dist
-        run: sha256sum * > SHA256SUMS && cat SHA256SUMS
+        run: |
+          sha256sum hdmi-cec.exe pico-cec.uf2 pico-cec.elf manifest.json > SHA256SUMS
+          sha256sum --check SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: dist/
+
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/hdmi-cec-v')
+    needs: package
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: dist
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "hdmi-cec ${GITHUB_REF_NAME#hdmi-cec-v}" --generate-notes
+        run: gh release create --verify-tag "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "hdmi-cec ${GITHUB_REF_NAME#hdmi-cec-v}" --generate-notes

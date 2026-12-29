@@ -1,6 +1,6 @@
 # Installs or updates the HDMI-CEC host service on Windows 10/11 x64. One command in PowerShell:
 #
-#   irm https://raw.githubusercontent.com/alexander-litvinovich/entertainment-center/master/hdmi-cec/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/bettertomorrow-dev/hdmi-cec-dongle/master/install.ps1 | iex
 #
 # The script asks for administrator rights, downloads the newest hdmi-cec release, checks it against
 # the release's SHA256SUMS, copies it to %ProgramFiles%\HdmiCecHost, adds that folder to PATH,
@@ -12,8 +12,8 @@
     # Invoke-WebRequest in Windows PowerShell 5.1 is very slow while drawing its progress bar.
     $ProgressPreference = 'SilentlyContinue'
 
-    $repo = 'alexander-litvinovich/entertainment-center'
-    $scriptUrl = "https://raw.githubusercontent.com/$repo/master/hdmi-cec/install.ps1"
+    $repo = 'bettertomorrow-dev/hdmi-cec-dongle'
+    $scriptUrl = "https://raw.githubusercontent.com/$repo/master/install.ps1"
     $serviceName = 'HdmiCecHost'
     $installDir = Join-Path $env:ProgramFiles 'HdmiCecHost'
     $exe = Join-Path $installDir 'hdmi-cec.exe'

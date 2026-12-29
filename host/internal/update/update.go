@@ -19,7 +19,7 @@ import (
 )
 
 const (
-	Repo      = "alexander-litvinovich/entertainment-center"
+	Repo      = "bettertomorrow-dev/hdmi-cec-dongle"
 	TagPrefix = "hdmi-cec-v"
 	AssetName = "hdmi-cec.exe"
 	SumsName  = "SHA256SUMS"
